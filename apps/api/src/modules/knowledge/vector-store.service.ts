@@ -19,8 +19,10 @@ import {
   toVectorLiteral,
 } from './vector-store.sql';
 import type {
-  CreateVectorDocumentInput,
-  CreateVectorDocumentResult,
+  CreatePendingDocumentInput,
+  ProcessingDocument,
+  ReplaceChunksInput,
+  ReplaceChunksResult,
   SearchSimilarInput,
   VectorChunkInput,
   VectorSearchFilters,
@@ -48,28 +50,66 @@ interface RawSearchRow {
 export class VectorStoreService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** 创建文档并写入全部切片；任一切片失败会回滚整个事务。 */
-  async createDocumentWithChunks(
-    input: CreateVectorDocumentInput,
-  ): Promise<CreateVectorDocumentResult> {
-    validateCreateInput(input);
+  /** 上传时先落一条 PENDING 文档；解析与向量化由后台任务完成。 */
+  async createPendingDocument(
+    input: CreatePendingDocumentInput,
+  ): Promise<{ documentId: string }> {
+    validatePendingInput(input);
+
+    try {
+      const document = await this.prisma.document.create({
+        data: {
+          knowledgeBaseId: input.knowledgeBaseId.trim(),
+          title: input.title.trim(),
+          filename: input.filename.trim(),
+          mimeType: input.mimeType.trim(),
+          format: input.format.trim(),
+          status: DocumentStatus.PENDING,
+          storagePath: input.storagePath,
+        },
+      });
+      return { documentId: document.id };
+    } catch (error) {
+      throw new VectorStoreError('DB_ERROR', '创建文档失败', error);
+    }
+  }
+
+  /** 后台任务读取处理所需字段；文档不存在返回 null，由调用方决定如何失败。 */
+  async getDocumentForProcessing(documentId: string): Promise<ProcessingDocument | null> {
+    if (typeof documentId !== 'string' || !documentId.trim()) {
+      throw new VectorStoreError('INVALID_INPUT', 'documentId 不能为空');
+    }
+
+    try {
+      return await this.prisma.document.findUnique({
+        where: { id: documentId },
+        select: {
+          id: true,
+          knowledgeBaseId: true,
+          filename: true,
+          mimeType: true,
+          format: true,
+          status: true,
+          storagePath: true,
+        },
+      });
+    } catch (error) {
+      throw new VectorStoreError('DB_ERROR', '读取文档失败', error);
+    }
+  }
+
+  /**
+   * 用最新切片整体替换文档内容。
+   *
+   * 重试安全：先删除旧切片再写入，同一个文档执行多次的结果一致；
+   * 写入切片与更新 READY 在同一事务里，不会出现「有切片但状态仍 PENDING」。
+   */
+  async replaceChunks(input: ReplaceChunksInput): Promise<ReplaceChunksResult> {
+    validateReplaceInput(input);
 
     try {
       return await this.prisma.$transaction(async (tx) => {
-        const document = await tx.document.create({
-          data: {
-            title: input.title.trim(),
-            filename: input.filename.trim(),
-            mimeType: input.mimeType.trim(),
-            format: input.format.trim(),
-            status: (input.status ?? 'READY') as DocumentStatus,
-            charCount: input.charCount,
-            blockCount: input.blockCount,
-            ...(input.metadata !== undefined
-              ? { metadata: input.metadata as Prisma.InputJsonValue }
-              : {}),
-          },
-        });
+        await tx.documentChunk.deleteMany({ where: { documentId: input.documentId } });
 
         for (const chunk of input.chunks) {
           await tx.$executeRaw(Prisma.sql`
@@ -86,7 +126,7 @@ export class VectorStoreService {
               "embedding"
             ) VALUES (
               ${randomUUID()},
-              ${document.id},
+              ${input.documentId},
               ${chunk.index},
               ${chunk.text},
               ${chunk.page},
@@ -99,11 +139,38 @@ export class VectorStoreService {
           `);
         }
 
-        return { documentId: document.id, chunkCount: input.chunks.length };
+        await tx.document.update({
+          where: { id: input.documentId },
+          data: {
+            title: input.title.trim(),
+            format: input.format.trim(),
+            status: DocumentStatus.READY,
+            charCount: input.charCount,
+            blockCount: input.blockCount,
+            storagePath: null,
+            ...(input.metadata !== undefined
+              ? { metadata: input.metadata as Prisma.InputJsonValue }
+              : {}),
+          },
+        });
+
+        return { documentId: input.documentId, chunkCount: input.chunks.length };
       });
     } catch (error) {
       if (error instanceof VectorStoreError) throw error;
       throw new VectorStoreError('DB_ERROR', '写入向量库失败', error);
+    }
+  }
+
+  /** 记录失败态并释放暂存文件引用；错误原因写在任务表，不写进文档。 */
+  async markDocumentFailed(documentId: string): Promise<void> {
+    try {
+      await this.prisma.document.update({
+        where: { id: documentId },
+        data: { status: DocumentStatus.FAILED, storagePath: null },
+      });
+    } catch (error) {
+      throw new VectorStoreError('DB_ERROR', '更新文档状态失败', error);
     }
   }
 
@@ -123,6 +190,8 @@ export class VectorStoreService {
       vectorLiteral,
       topK,
       documentId,
+      knowledgeBaseId: input.knowledgeBaseId?.trim(),
+      knowledgeBaseIds: input.knowledgeBaseIds,
       minSimilarity: input.minSimilarity,
       filters: normalizeFilters(input.filters),
     });
@@ -138,10 +207,18 @@ export class VectorStoreService {
   }
 }
 
-function validateCreateInput(input: CreateVectorDocumentInput): void {
+function validatePendingInput(input: CreatePendingDocumentInput): void {
+  assertNonEmptyString(input.knowledgeBaseId, 'knowledgeBaseId');
   assertNonEmptyString(input.title, 'title');
   assertNonEmptyString(input.filename, 'filename');
   assertNonEmptyString(input.mimeType, 'mimeType');
+  assertNonEmptyString(input.format, 'format');
+  assertNonEmptyString(input.storagePath, 'storagePath');
+}
+
+function validateReplaceInput(input: ReplaceChunksInput): void {
+  assertNonEmptyString(input.documentId, 'documentId');
+  assertNonEmptyString(input.title, 'title');
   assertNonEmptyString(input.format, 'format');
 
   if (!Number.isInteger(input.charCount) || input.charCount < 0) {
@@ -149,12 +226,6 @@ function validateCreateInput(input: CreateVectorDocumentInput): void {
   }
   if (!Number.isInteger(input.blockCount) || input.blockCount < 0) {
     throw new VectorStoreError('INVALID_INPUT', 'blockCount 必须是非负整数');
-  }
-  if (
-    input.status !== undefined &&
-    !['PENDING', 'READY', 'FAILED'].includes(input.status)
-  ) {
-    throw new VectorStoreError('INVALID_INPUT', `未知文档状态：${input.status}`);
   }
   if (
     input.metadata !== undefined &&
@@ -224,6 +295,21 @@ function validateSearchInput(input: SearchSimilarInput): number {
     (typeof input.documentId !== 'string' || !input.documentId.trim())
   ) {
     throw new VectorStoreError('INVALID_INPUT', 'documentId 必须是非空字符串');
+  }
+  if (
+    input.knowledgeBaseId !== undefined &&
+    (typeof input.knowledgeBaseId !== 'string' || !input.knowledgeBaseId.trim())
+  ) {
+    throw new VectorStoreError('INVALID_INPUT', 'knowledgeBaseId 必须是非空字符串');
+  }
+  if (
+    input.knowledgeBaseIds !== undefined &&
+    (!Array.isArray(input.knowledgeBaseIds) ||
+      input.knowledgeBaseIds.some(
+        (id) => typeof id !== 'string' || !id.trim(),
+      ))
+  ) {
+    throw new VectorStoreError('INVALID_INPUT', 'knowledgeBaseIds 必须是非空字符串数组');
   }
   if (
     input.minSimilarity !== undefined &&

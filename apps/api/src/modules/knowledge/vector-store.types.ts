@@ -53,19 +53,40 @@ export interface VectorChunkInput {
   embedding: number[];
 }
 
-export interface CreateVectorDocumentInput {
+export interface CreatePendingDocumentInput {
+  /** 文档所属知识库；Week 7 起文档不再直接挂在全局。 */
+  knowledgeBaseId: string;
   title: string;
   filename: string;
   mimeType: string;
+  /** 上传时按扩展名推断的格式，解析完成后可能与真实格式不同。 */
   format: string;
-  status?: VectorDocumentStatus;
+  /** 相对 UPLOAD_DIR 的暂存路径，后台任务据此读取原文件。 */
+  storagePath: string;
+}
+
+export interface ProcessingDocument {
+  id: string;
+  knowledgeBaseId: string;
+  filename: string;
+  mimeType: string;
+  format: string;
+  status: VectorDocumentStatus;
+  storagePath: string | null;
+}
+
+export interface ReplaceChunksInput {
+  documentId: string;
+  /** 解析出的真实标题，覆盖上传时的临时标题。 */
+  title: string;
+  format: string;
   charCount: number;
   blockCount: number;
   metadata?: Record<string, unknown>;
   chunks: VectorChunkInput[];
 }
 
-export interface CreateVectorDocumentResult {
+export interface ReplaceChunksResult {
   documentId: string;
   chunkCount: number;
 }
@@ -76,6 +97,10 @@ export interface SearchSimilarInput {
   topK?: number;
   /** 只检索指定文档；不传表示整个知识库。 */
   documentId?: string;
+  /** 只检索指定知识库；不传表示全库（Week 7 Day 4 由控制器强制传入可访问范围）。 */
+  knowledgeBaseId?: string;
+  /** 可访问知识库集合；空数组表示无任何可访问范围，由上层直接返回空结果。 */
+  knowledgeBaseIds?: string[];
   /** 最低余弦相似度，范围 0~1；不传表示不过滤。 */
   minSimilarity?: number;
   /** 文档/章节/元数据过滤条件（Week 6 Day 1）。 */

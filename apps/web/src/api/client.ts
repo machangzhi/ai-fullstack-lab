@@ -84,6 +84,11 @@ http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+
+  // FormData 必须交给浏览器生成 boundary；实例默认的 application/json 会破坏上传。
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
+    config.headers.delete('Content-Type');
+  }
   return config;
 });
 
@@ -156,4 +161,13 @@ export function apiPost<T>(
   config?: AxiosRequestConfig,
 ): Promise<T> {
   return http.post(path, payload, config) as unknown as Promise<T>;
+}
+
+export function apiDelete<T>(path: string): Promise<T> {
+  return http.delete(path) as unknown as Promise<T>;
+}
+
+/** 上传走 multipart；Content-Type 由浏览器按 FormData 自动补 boundary。 */
+export function apiUpload<T>(path: string, form: FormData): Promise<T> {
+  return http.post(path, form) as unknown as Promise<T>;
 }

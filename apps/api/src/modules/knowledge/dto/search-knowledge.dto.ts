@@ -134,6 +134,16 @@ export class SearchKnowledgeDto {
   documentId?: string;
 
   @ApiPropertyOptional({
+    description: '只检索指定知识库；不传表示检索全部可访问文档',
+    example: 'cm8kb123',
+  })
+  @IsOptional()
+  @IsString({ message: 'knowledgeBaseId 必须是字符串' })
+  @Length(1, 64, { message: 'knowledgeBaseId 长度需在 1-64 个字符之间' })
+  @Matches(/\S/, { message: 'knowledgeBaseId 不能只包含空白字符' })
+  knowledgeBaseId?: string;
+
+  @ApiPropertyOptional({
     example: 0.5,
     description: '最低余弦相似度，0~1；不传表示不过滤',
   })

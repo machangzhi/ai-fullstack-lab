@@ -35,6 +35,8 @@ export interface BuildSearchSqlParams {
   vectorLiteral: string;
   topK: number;
   documentId?: string;
+  knowledgeBaseId?: string;
+  knowledgeBaseIds?: string[];
   minSimilarity?: number;
   filters?: VectorSearchFilters;
 }
@@ -43,6 +45,16 @@ export function buildSearchSql(params: BuildSearchSqlParams): Prisma.Sql {
   const documentFilter = params.documentId
     ? Prisma.sql`AND dc."documentId" = ${params.documentId}`
     : Prisma.empty;
+
+  const knowledgeBaseFilter = params.knowledgeBaseId
+    ? Prisma.sql`AND d."knowledgeBaseId" = ${params.knowledgeBaseId}`
+    : Prisma.empty;
+
+  // 可访问范围过滤：检索必须限制在用户有权限的知识库内。
+  const knowledgeBaseScopeFilter =
+    params.knowledgeBaseIds && params.knowledgeBaseIds.length > 0
+      ? Prisma.sql`AND d."knowledgeBaseId" IN (${Prisma.join(params.knowledgeBaseIds)})`
+      : Prisma.empty;
 
   const documentIdsFilter = params.filters?.documentIds?.length
     ? Prisma.sql`AND d."id" IN (${Prisma.join(params.filters.documentIds)})`
@@ -91,6 +103,8 @@ export function buildSearchSql(params: BuildSearchSqlParams): Prisma.Sql {
     INNER JOIN "documents" d ON d."id" = dc."documentId"
     WHERE d."status" = 'READY'
       ${documentFilter}
+      ${knowledgeBaseFilter}
+      ${knowledgeBaseScopeFilter}
       ${documentIdsFilter}
       ${formatFilter}
       ${filenameFilter}

@@ -40,6 +40,13 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/knowledge/bases',
+      name: 'knowledge-bases',
+      component: () => import('@/views/KnowledgeBaseView.vue'),
+      // 知识库管理包含上传与删除，必须登录。
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/knowledge',
       name: 'knowledge',
       component: () => import('@/views/KnowledgeView.vue'),
