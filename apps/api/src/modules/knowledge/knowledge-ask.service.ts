@@ -25,8 +25,10 @@ import type {
   ChatTokenUsage,
   ChatTransportResult,
 } from '../ai/openai-chat.transport';
+// 注意：KnowledgeService 必须是值导入。写成 import type 会被编译器擦除，
+// 导致装饰器元数据里只剩 Function，Nest 无法解析构造参数。
+import { KnowledgeService } from './knowledge.service';
 import type {
-  KnowledgeService,
   SearchKnowledgeInput,
   SearchKnowledgeResult,
 } from './knowledge.service';
