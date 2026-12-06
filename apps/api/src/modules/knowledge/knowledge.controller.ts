@@ -31,7 +31,9 @@ import { memoryStorage } from 'multer';
 import { extname } from 'node:path';
 import { AppError } from '../../common/errors/app-error';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { AskKnowledgeDto } from './dto/ask-knowledge.dto';
 import { SearchKnowledgeDto } from './dto/search-knowledge.dto';
+import { KnowledgeAskService } from './knowledge-ask.service';
 import { KnowledgeService } from './knowledge.service';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -51,7 +53,10 @@ const ALLOWED_MIME_TYPES = new Set([
 @UseGuards(JwtAuthGuard)
 @Controller('knowledge')
 export class KnowledgeController {
-  constructor(private readonly service: KnowledgeService) {}
+  constructor(
+    private readonly service: KnowledgeService,
+    private readonly askService: KnowledgeAskService,
+  ) {}
 
   @Post('documents')
   @HttpCode(HttpStatus.CREATED)
@@ -112,5 +117,14 @@ export class KnowledgeController {
     @Body() dto: SearchKnowledgeDto,
   ): Promise<Awaited<ReturnType<KnowledgeService['search']>>> {
     return this.service.search(dto);
+  }
+
+  @Post('ask')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: '检索知识库并生成带来源引用的回答' })
+  async ask(
+    @Body() dto: AskKnowledgeDto,
+  ): Promise<Awaited<ReturnType<KnowledgeAskService['ask']>>> {
+    return this.askService.ask(dto);
   }
 }

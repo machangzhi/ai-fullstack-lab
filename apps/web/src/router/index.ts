@@ -40,6 +40,13 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/knowledge',
+      name: 'knowledge',
+      component: () => import('@/views/KnowledgeView.vue'),
+      // 检索与问答均读取用户知识库，必须登录。
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/users',
       name: 'users',
       component: () => import('@/views/UsersView.vue'),

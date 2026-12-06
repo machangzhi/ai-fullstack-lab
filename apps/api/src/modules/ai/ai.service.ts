@@ -21,8 +21,10 @@ import {
   ChatConfigurationError,
   EmptyChatResponseError,
   UnknownModelProfileError,
+  type ChatPromptMessage,
   type ChatTokenUsage,
   type ChatTransport,
+  type ChatTransportResult,
   type ModelCatalog,
   type ToolChatMessage,
   type ToolCompletionResult,
@@ -122,6 +124,21 @@ export class AiService {
         usage: result.usage,
         template: template.id,
       };
+    } catch (error) {
+      throw this.toAppError(error);
+    }
+  }
+
+  /**
+   * 执行已经由内部模块组装好的 Prompt（例如 RAG）。
+   * 与模板对话共用可靠性包装和错误映射，但不允许客户端直接提交消息数组。
+   */
+  async completeMessages(
+    messages: ChatPromptMessage[],
+    profileId?: string,
+  ): Promise<ChatTransportResult> {
+    try {
+      return await this.transport.complete(messages, { profileId });
     } catch (error) {
       throw this.toAppError(error);
     }

@@ -1,7 +1,7 @@
 /**
  * 文件作用：RAG 包的公共出口（Week 5 Day 2 起，Week 6 Day 1 扩展检索策略）。
  *
- * 目前包含：文档解析、切片、Embedding、检索策略。
+ * 目前包含：文档解析、切片、Embedding、检索策略、RAG Prompt。
  * 向量库与 API 编排在 apps/api，离线实验与纯函数留在这个包里。
  */
 
@@ -35,6 +35,28 @@ export type {
 export { EmbeddingError } from './embedding/errors';
 export type { EmbeddingErrorCode } from './embedding/errors';
 export { cosineSimilarity } from './embedding/similarity';
+export { evaluateRagCase, summarizeRagEvaluations } from './evaluation/evaluate';
+export type {
+  RagAnswerLabels,
+  RagCaseEvaluation,
+  RagEvaluationInput,
+  RagEvaluationSummary,
+  RagFailureStage,
+} from './evaluation/types';
+export {
+  RAG_REFUSAL_ANSWER,
+  RAG_SYSTEM_PROMPT,
+  buildRagPrompt,
+} from './prompt/build';
+export { resolveRagCitations } from './prompt/citations';
+export type {
+  RagCitation,
+  RagCitationResolution,
+  RagPromptMessage,
+  RagPromptOptions,
+  RagPromptResult,
+  RagPromptSource,
+} from './prompt/types';
 export { compareRetrievalConfigs } from './retrieval/compare';
 export { RetrievalError } from './retrieval/errors';
 export type { RetrievalErrorCode } from './retrieval/errors';
