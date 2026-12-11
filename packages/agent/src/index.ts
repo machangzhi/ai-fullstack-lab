@@ -11,11 +11,15 @@
 export { AgentError, ToolError } from './errors';
 export type { AgentErrorCode, ToolErrorCode } from './errors';
 export { isAgentFailure, runAgentLoop } from './agent-loop';
+export { AuditLog } from './audit';
+export type { AuditApproval, AuditEntry, AuditStatus } from './audit';
+export type { ApprovalHandler, ApprovalOutcome, ApprovalRequest } from './approval';
 export { ToolExecutionError, ToolRegistry } from './tool-registry';
 export type {
   ToolDefinition,
   ToolExecutionContext,
   ToolExecutionErrorCode,
+  ToolExecutionOptions,
   ToolExecutionResult,
   ToolRegistryOptions,
 } from './tool-registry';
@@ -48,14 +52,19 @@ export {
   queryOrderSchema,
   queryOrderTool,
   readOnlyTools,
+  refundOrder,
+  refundOrderSchema,
+  refundOrderTool,
 } from './tools';
 export type {
+  CreateToolRegistryOptions,
   CustomerRecord,
   CustomerTier,
   MetricResult,
   OrderItem,
   OrderRecord,
   OrderStatus,
+  RefundResult,
 } from './tools';
 export type {
   AgentDecide,

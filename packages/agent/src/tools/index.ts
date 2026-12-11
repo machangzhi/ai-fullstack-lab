@@ -20,7 +20,10 @@ export { calculateMetric, calculateMetricSchema, calculateMetricTool } from './c
 export type { MetricResult } from './calculate-metric';
 export { queryCustomer, queryCustomerSchema, queryCustomerTool } from './query-customer';
 export { queryOrder, queryOrderSchema, queryOrderTool } from './query-order';
+export { refundOrder, refundOrderSchema, refundOrderTool } from './refund-order';
+export type { RefundResult } from './refund-order';
 export { createToolRegistry } from './registry';
+export type { CreateToolRegistryOptions } from './registry';
 export { mockCustomers, mockOrders } from './data';
 export type {
   CustomerRecord,
