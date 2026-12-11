@@ -1,0 +1,253 @@
+{
+  "topK": 3,
+  "corpusDataset": "query-rewrite.json",
+  "defaultLabels": { "faithful": true, "relevant": true, "quality": 2 },
+  "cases": [
+    {
+      "id": "q01",
+      "query": "酒店一晚上能报多少？",
+      "referenceAnswer": "一线城市每晚六百元，二线城市每晚四百元，其他城市每晚三百元。",
+      "relevantChunkIds": ["travel-hotel"],
+      "scores": { "travel-hotel": 0.95 },
+      "mockAnswer": "一线城市每晚六百元，二线城市四百元，其他城市三百元。[S1]"
+    },
+    {
+      "id": "q02",
+      "query": "啥时交报销单？",
+      "referenceAnswer": "出差结束后五个工作日内提交。",
+      "relevantChunkIds": ["travel-reimburse"],
+      "scores": { "travel-reimburse": 0.2, "travel-hotel": 0.9, "travel-flight": 0.85, "hr-leave": 0.8 },
+      "mockAnswer": "根据提供的资料，无法回答这个问题。"
+    },
+    {
+      "id": "q03",
+      "query": "飞机能坐吗？",
+      "referenceAnswer": "单程超过六小时可以申请飞机经济舱。",
+      "relevantChunkIds": ["travel-flight"],
+      "scores": { "travel-flight": 0.95 },
+      "mockAnswer": "单程超过六小时可以申请飞机经济舱。[S1]"
+    },
+    {
+      "id": "q04",
+      "query": "年假几天？",
+      "referenceAnswer": "入职满一年的员工每年五天年假。",
+      "relevantChunkIds": ["hr-leave"],
+      "scores": { "hr-leave": 0.95 },
+      "mockAnswer": "入职满一年的员工每年享受五天年假。[S1]"
+    },
+    {
+      "id": "q05",
+      "query": "迟到怎么算？",
+      "referenceAnswer": "每月第一次迟到十分钟以内不扣款，后续按考勤规则处理。",
+      "relevantChunkIds": ["hr-late"],
+      "scores": { "hr-late": 0.95, "hr-leave": 0.85 },
+      "mockAnswer": "每月第一次迟到十分钟以内不扣款。[S2]",
+      "labels": { "quality": 1 }
+    },
+    {
+      "id": "q06",
+      "query": "五万块采购谁批？",
+      "referenceAnswer": "超过五万元的采购需提交采购委员会评审。",
+      "relevantChunkIds": ["procure-approval"],
+      "scores": { "procure-approval": 0.95 },
+      "mockAnswer": "超过五万元的采购需提交采购委员会评审。[S1]"
+    },
+    {
+      "id": "q07",
+      "query": "比价要几家？",
+      "referenceAnswer": "至少三家供应商。",
+      "relevantChunkIds": ["procure-quotes"],
+      "scores": { "procure-quotes": 0.95 },
+      "mockAnswer": "一般采购应邀请至少五家供应商比价。[S1]",
+      "labels": { "faithful": false, "quality": 0 }
+    },
+    {
+      "id": "q08",
+      "query": "VPN连不上咋整？",
+      "referenceAnswer": "先检查网络和客户端版本，再提交工单。",
+      "relevantChunkIds": ["it-vpn"],
+      "scores": { "it-vpn": 0.2, "it-password": 0.9, "it-email": 0.85, "security-usb": 0.8 },
+      "mockAnswer": "根据提供的资料，无法回答这个问题。"
+    },
+    {
+      "id": "q09",
+      "query": "密码忘了去哪改？",
+      "referenceAnswer": "通过统一身份认证页面验证身份后重置。",
+      "relevantChunkIds": ["it-password"],
+      "scores": { "it-password": 0.95 },
+      "mockAnswer": "通过统一身份认证页面完成身份验证后重置密码。[S1]"
+    },
+    {
+      "id": "q10",
+      "query": "离职电脑要还吗？",
+      "referenceAnswer": "需要归还电脑、门禁卡和其他公司资产。",
+      "relevantChunkIds": ["asset-return"],
+      "scores": { "asset-return": 0.95 },
+      "mockAnswer": "离职时应归还电脑、门禁卡和其他公司资产。[S1]"
+    },
+    {
+      "id": "q11",
+      "query": "发票抬头写啥？",
+      "referenceAnswer": "必须与公司名称一致。",
+      "relevantChunkIds": ["travel-invoice"],
+      "scores": { "travel-invoice": 0.95 },
+      "mockAnswer": "发票抬头必须与公司名称一致。",
+      "labels": { "quality": 1 }
+    },
+    {
+      "id": "q12",
+      "query": "高铁几等座？",
+      "referenceAnswer": "标准席位为二等座。",
+      "relevantChunkIds": ["travel-highspeed"],
+      "scores": { "travel-highspeed": 0.95 },
+      "mockAnswer": "员工出差乘坐高铁的标准席位为二等座。[S1]"
+    },
+    {
+      "id": "q13",
+      "query": "病假要啥材料？",
+      "referenceAnswer": "医院诊断证明和病假条。",
+      "relevantChunkIds": ["hr-sick"],
+      "scores": { "hr-sick": 0.95 },
+      "mockAnswer": "申请病假需提交医院诊断证明和病假条。[S1]"
+    },
+    {
+      "id": "q14",
+      "query": "能带U盘拷资料吗？",
+      "referenceAnswer": "未经授权不得使用 U 盘拷贝或外发公司资料。",
+      "relevantChunkIds": ["security-usb"],
+      "scores": { "security-usb": 0.2, "it-vpn": 0.9, "it-password": 0.85, "it-email": 0.8 },
+      "mockAnswer": "根据提供的资料，无法回答这个问题。"
+    },
+    {
+      "id": "q15",
+      "query": "试用期有年假吗？",
+      "referenceAnswer": "通常没有，年假要求入职满一年。",
+      "relevantChunkIds": ["hr-probation", "hr-leave"],
+      "scores": { "hr-probation": 0.95, "hr-leave": 0.9 },
+      "mockAnswer": "试用期通常尚未满足入职满一年的条件，因此暂不享受年假。[S1][S2]"
+    },
+    {
+      "id": "q16",
+      "query": "二线城市酒店标准？",
+      "referenceAnswer": "每晚四百元。",
+      "relevantChunkIds": ["travel-hotel"],
+      "scores": { "travel-hotel": 0.95 },
+      "mockAnswer": "二线城市住宿标准为每晚四百元。[S1]"
+    },
+    {
+      "id": "q17",
+      "query": "报销需要哪些附件？",
+      "referenceAnswer": "出差申请编号和所有发票原件，住宿发票还需列明单价与入住天数。",
+      "relevantChunkIds": ["travel-reimburse", "travel-invoice"],
+      "scores": { "travel-reimburse": 0.95, "travel-invoice": 0.9 },
+      "mockAnswer": "需要出差申请编号和所有发票原件。[S9]",
+      "labels": { "quality": 1 }
+    },
+    {
+      "id": "q18",
+      "query": "什么情况下能坐飞机？",
+      "referenceAnswer": "单程超过六小时可以申请飞机经济舱。",
+      "relevantChunkIds": ["travel-flight"],
+      "scores": { "travel-flight": 0.95 },
+      "mockAnswer": "单程超过六小时时可以申请飞机经济舱。[S1]"
+    },
+    {
+      "id": "q19",
+      "query": "住宿发票必须写单价吗？",
+      "referenceAnswer": "必须列出房间单价和入住天数。",
+      "relevantChunkIds": ["travel-invoice"],
+      "scores": { "travel-invoice": 0.95 },
+      "mockAnswer": "住宿发票不需要写房间单价，只要有总金额即可。[S1]",
+      "labels": { "faithful": false, "quality": 0 }
+    },
+    {
+      "id": "q20",
+      "query": "年假要提前申请吗？",
+      "referenceAnswer": "需要提前申请。",
+      "relevantChunkIds": ["hr-leave"],
+      "scores": { "hr-leave": 0.95 },
+      "mockAnswer": "入职满一年的员工每年有五天年假。[S1]",
+      "labels": { "relevant": false, "quality": 1 }
+    },
+    {
+      "id": "q21",
+      "query": "一个月第一次迟到扣钱吗？",
+      "referenceAnswer": "每月第一次迟到十分钟以内不扣款。",
+      "relevantChunkIds": ["hr-late"],
+      "scores": { "hr-late": 0.95 },
+      "mockAnswer": "每月第一次迟到十分钟以内不扣款。[S1]"
+    },
+    {
+      "id": "q22",
+      "query": "病假紧急情况怎么办？",
+      "referenceAnswer": "可先报备后补材料。",
+      "relevantChunkIds": ["hr-sick"],
+      "scores": { "hr-sick": 0.2, "hr-leave": 0.9, "hr-late": 0.85, "hr-overtime": 0.8 },
+      "mockAnswer": "根据提供的资料，无法回答这个问题。"
+    },
+    {
+      "id": "q23",
+      "query": "采购三家比价要留什么？",
+      "referenceAnswer": "保留报价单与比价记录。",
+      "relevantChunkIds": ["procure-quotes"],
+      "scores": { "procure-quotes": 0.95 },
+      "mockAnswer": "至少三家比价，并保留报价单与比价记录。[S1]"
+    },
+    {
+      "id": "q24",
+      "query": "超过五万采购能直接签合同吗？",
+      "referenceAnswer": "不能，需先完成采购委员会评审。",
+      "relevantChunkIds": ["procure-approval"],
+      "scores": { "procure-approval": 0.95 },
+      "mockAnswer": "不能直接签订，需先提交采购委员会评审并完成审批。[S1]"
+    },
+    {
+      "id": "q25",
+      "query": "VPN连不上先检查什么？",
+      "referenceAnswer": "先检查网络和客户端版本。",
+      "relevantChunkIds": ["it-vpn"],
+      "scores": { "it-vpn": 0.95 },
+      "mockAnswer": "先检查网络和客户端版本，仍无法连接再提交工单。[S1]"
+    },
+    {
+      "id": "q26",
+      "query": "重置密码要做什么验证？",
+      "referenceAnswer": "在统一身份认证页面完成身份验证。",
+      "relevantChunkIds": ["it-password"],
+      "scores": { "it-password": 0.95 },
+      "mockAnswer": "需在统一身份认证页面完成身份验证后再重置密码。[S1]"
+    },
+    {
+      "id": "q27",
+      "query": "离职还要交门禁卡吗？",
+      "referenceAnswer": "需要归还门禁卡。",
+      "relevantChunkIds": ["asset-return"],
+      "scores": { "asset-return": 0.95 },
+      "mockAnswer": "需要，离职时应归还门禁卡、电脑和其他公司资产。[S1]"
+    },
+    {
+      "id": "q28",
+      "query": "U盘外发资料怎么审批？",
+      "referenceAnswer": "确有需要时提交数据外发审批。",
+      "relevantChunkIds": ["security-usb"],
+      "scores": { "security-usb": 0.95 },
+      "mockAnswer": "未经授权不得外发，确有需要时应提交数据外发审批。[S1]"
+    },
+    {
+      "id": "q29",
+      "query": "邮箱满了能转私人邮箱吗？",
+      "referenceAnswer": "不能，应归档历史邮件。",
+      "relevantChunkIds": ["it-email"],
+      "scores": { "it-email": 0.95 },
+      "mockAnswer": "不能转到私人邮箱，应先归档历史邮件。[S1]"
+    },
+    {
+      "id": "q30",
+      "query": "加班是否自动计算？",
+      "referenceAnswer": "不是，加班需提前由直属主管审批。",
+      "relevantChunkIds": ["hr-overtime"],
+      "scores": { "hr-overtime": 0.95 },
+      "mockAnswer": "不是，加班需提前由直属主管审批，未审批不自动计入。[S1]"
+    }
+  ]
+}

@@ -9,16 +9,33 @@
  */
 
 import { Module } from '@nestjs/common';
+import { AiModule } from '../ai/ai.module';
 import { AuthModule } from '../auth/auth.module';
 import { EmbeddingGateway } from './embedding.gateway';
+import { DocumentStorageService } from './document-storage.service';
+import { IngestionQueueService } from './ingestion-queue.service';
+import { KnowledgeMetricsService } from './knowledge-metrics.service';
+import { KnowledgeAskService } from './knowledge-ask.service';
+import { KnowledgeBaseService } from './knowledge-base.service';
 import { KnowledgeController } from './knowledge.controller';
 import { KnowledgeService } from './knowledge.service';
+import { QueryRewriteService } from './query-rewrite.service';
 import { VectorStoreService } from './vector-store.service';
 
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, AiModule],
   controllers: [KnowledgeController],
-  providers: [VectorStoreService, EmbeddingGateway, KnowledgeService],
-  exports: [KnowledgeService],
+  providers: [
+    VectorStoreService,
+    EmbeddingGateway,
+    DocumentStorageService,
+    KnowledgeService,
+    IngestionQueueService,
+    KnowledgeMetricsService,
+    KnowledgeBaseService,
+    QueryRewriteService,
+    KnowledgeAskService,
+  ],
+  exports: [KnowledgeService, KnowledgeBaseService],
 })
 export class KnowledgeModule {}

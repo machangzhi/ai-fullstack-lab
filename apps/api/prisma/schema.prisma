@@ -47,6 +47,26 @@ enum DocumentStatus {
   FAILED
 }
 
+/// 入库任务状态（Week 7 Day 1 建表，Day 2 接入异步队列）
+///
+/// QUEUED → PROCESSING → SUCCEEDED / FAILED。
+/// 失败重试时 attempts 递增，终态不可再被处理，避免同一任务被重复执行。
+enum IngestionTaskStatus {
+  QUEUED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+}
+
+/// 知识库成员角色（Week 7 Day 4）
+///
+/// OWNER 不落表：由 KnowledgeBase.ownerId 隐式表达，避免出现「两个 owner」。
+/// VIEWER 只能检索与查看；EDITOR 还能上传、删除文档。
+enum KnowledgeBaseRole {
+  VIEWER
+  EDITOR
+}
+
 // ---------------------------------------------------------------------------
 // 用户表
 // ---------------------------------------------------------------------------
@@ -69,6 +89,9 @@ model User {
 
   conversations Conversation[]
   usageLogs     UsageLog[]
+  knowledgeBases KnowledgeBase[]
+  knowledgeMemberships KnowledgeBaseMember[]
+  knowledgeQueryLogs KnowledgeQueryLog[]
 
   /// @@map 让数据库表名保持蛇形复数（users），代码里仍用 User
   @@map("users")
@@ -120,6 +143,46 @@ model Message {
 }
 
 // ---------------------------------------------------------------------------
+// 知识库查询审计（Week 7 Day 5）
+//
+// 只记录指标与截断后的检索语句，不存回答正文与文档内容：
+// - 用于回答「慢在哪一步」「谁在大量消耗 Token」；
+// - 不保存敏感正文，避免把知识库内容复制到日志表。
+// ---------------------------------------------------------------------------
+enum KnowledgeQueryMode {
+  SEARCH
+  ASK
+}
+
+model KnowledgeQueryLog {
+  id               String             @id @default(cuid())
+  userId           String
+  knowledgeBaseId  String?
+  mode             KnowledgeQueryMode
+  /// 实际用于检索的语句（截断到 500 字符）
+  retrievalQuery   String             @db.VarChar(500)
+  rewriteApplied   Boolean            @default(false)
+  hitCount         Int                @default(0)
+  topSimilarity    Float?
+  embeddingMs      Int                @default(0)
+  searchMs         Int                @default(0)
+  generationMs     Int                @default(0)
+  totalMs          Int                @default(0)
+  promptTokens     Int                @default(0)
+  completionTokens Int                @default(0)
+  totalTokens      Int                @default(0)
+  refused          Boolean            @default(false)
+  errorCode        String?
+  createdAt        DateTime           @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("knowledge_query_logs")
+}
+
+// ---------------------------------------------------------------------------
 // 用量日志表（Week 3 Day 6）
 //
 // 只记录元数据：模型、模板、Token 数和耗时。绝不记录消息原文或密钥，
@@ -149,7 +212,53 @@ model UsageLog {
 }
 
 // ---------------------------------------------------------------------------
-// 知识库文档与切片（Week 5 Day 5）
+// 知识库（Week 7 Day 1）
+//
+// 文档不再直接挂在全局，而是归属于某个知识库：
+//   User 1 ── n KnowledgeBase 1 ── n Document 1 ── n DocumentChunk
+//
+// ownerId 就是当前的隔离边界：同一用户只能看到自己的知识库。
+// (ownerId, name) 唯一，避免同一用户建两个同名知识库导致选择歧义。
+// ---------------------------------------------------------------------------
+model KnowledgeBase {
+  id          String   @id @default(cuid())
+  name        String
+  description String?  @db.Text
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner     User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  documents Document[]
+  members   KnowledgeBaseMember[]
+
+  @@unique([ownerId, name])
+  @@index([ownerId, updatedAt])
+  @@map("knowledge_bases")
+}
+
+/// 知识库成员与角色（Week 7 Day 4）
+///
+/// 唯一索引保证同一用户在同一知识库里只有一条角色记录；
+/// 删除知识库或用户时级联清理，避免留下指向不存在资源的授权。
+model KnowledgeBaseMember {
+  id              String            @id @default(cuid())
+  knowledgeBaseId String
+  userId          String
+  role            KnowledgeBaseRole
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([knowledgeBaseId, userId])
+  @@index([userId])
+  @@map("knowledge_base_members")
+}
+
+// ---------------------------------------------------------------------------
+// 知识库文档与切片（Week 5 Day 5，Week 7 Day 1 归属知识库）
 //
 // 一条 Document 对应一次上传；DocumentChunk 是切片后的最小检索单元。
 // embedding 使用 pgvector 的 vector(1536)，必须与 Embedding 模型维度一致：
@@ -159,21 +268,28 @@ model UsageLog {
 // Prisma 不支持直接读写 vector 字段（Unsupported），写入与相似度查询都走原生 SQL。
 // ---------------------------------------------------------------------------
 model Document {
-  id         String         @id @default(cuid())
-  title      String
-  filename   String
-  mimeType   String
-  format     String
-  status     DocumentStatus @default(PENDING)
-  charCount  Int            @default(0)
-  blockCount Int            @default(0)
+  id              String         @id @default(cuid())
+  knowledgeBaseId String
+  title           String
+  filename        String
+  mimeType        String
+  format          String
+  status          DocumentStatus @default(PENDING)
+  charCount       Int            @default(0)
+  blockCount      Int            @default(0)
   /// 解析器返回的来源元数据（PDF Info、文本编码等）
-  metadata   Json?
-  createdAt  DateTime       @default(now())
-  updatedAt  DateTime       @updatedAt
+  metadata        Json?
+  /// 上传文件的落盘路径（相对 UPLOAD_DIR）。处理完成后删除，历史文档为空
+  storagePath     String?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
-  chunks DocumentChunk[]
+  knowledgeBase KnowledgeBase   @relation(fields: [knowledgeBaseId], references: [id], onDelete: Cascade)
+  chunks        DocumentChunk[]
+  tasks         IngestionTask[]
 
+  /// 知识库文档列表按上传时间倒序
+  @@index([knowledgeBaseId, createdAt])
   /// 后台任务常按状态扫描待处理文档
   @@index([status, createdAt])
   @@map("documents")
@@ -202,4 +318,37 @@ model DocumentChunk {
   @@unique([documentId, chunkIndex])
   @@index([documentId])
   @@map("document_chunks")
+}
+
+// ---------------------------------------------------------------------------
+// 入库任务（Week 7 Day 1）
+//
+// 一条任务对应一次「文档 → 切片 → 向量」的处理过程。Day 1 先落表，
+// Day 2 改成后台队列：先建 QUEUED 任务，再由 worker 抢占并推进状态。
+//
+// 为什么任务不直接挂在知识库上：任务属于具体文档，文档删除时级联清理；
+// 通过 documentId 也能反查它属于哪个知识库。
+// ---------------------------------------------------------------------------
+model IngestionTask {
+  id           String              @id @default(cuid())
+  documentId   String
+  status       IngestionTaskStatus @default(QUEUED)
+  /// 已尝试次数，用于限制重试并排查反复失败的文档
+  attempts     Int                 @default(0)
+  /// 稳定错误码（如 KNOWLEDGE_PARSE_FAILED），不存供应商原始报文
+  errorCode    String?
+  /// 面向用户与日志的简短说明，不包含文件正文或密钥
+  errorMessage String?
+  startedAt    DateTime?
+  finishedAt   DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  /// worker 扫描待处理任务
+  @@index([status, createdAt])
+  /// 文档详情页展示处理历史
+  @@index([documentId, createdAt])
+  @@map("ingestion_tasks")
 }

@@ -18,8 +18,11 @@
     "build": "tsc -p tsconfig.json",
     "lint": "eslint \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "pnpm build && node --test tests/parser.test.cjs tests/chunking.test.cjs tests/embedding.test.cjs",
-    "embed:corpus": "pnpm build && node scripts/embed-corpus.cjs"
+    "test": "pnpm build && node --test tests/parser.test.cjs tests/chunking.test.cjs tests/embedding.test.cjs tests/retrieval.test.cjs tests/prompt.test.cjs tests/evaluation.test.cjs",
+    "embed:corpus": "pnpm build && node scripts/embed-corpus.cjs",
+    "compare:retrieval": "pnpm build && node scripts/compare-retrieval.cjs",
+    "compare:rewrite": "pnpm build && node scripts/compare-query-rewrite.cjs",
+    "eval:rag": "pnpm build && node scripts/evaluate-rag-benchmark.cjs"
   },
   "dependencies": {
     "mammoth": "^1.10.0",

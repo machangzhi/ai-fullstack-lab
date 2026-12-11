@@ -1,0 +1,318 @@
+{
+  "topK": 3,
+  "corpus": [
+    {
+      "chunkId": "travel-hotel",
+      "documentId": "doc-travel",
+      "documentTitle": "差旅管理制度",
+      "filename": "travel.pdf",
+      "format": "pdf",
+      "content": "一线城市住宿标准为每晚六百元，二线城市每晚四百元，其他城市每晚三百元。",
+      "sectionPath": ["差旅管理制度", "住宿标准"],
+      "page": 2
+    },
+    {
+      "chunkId": "travel-invoice",
+      "documentId": "doc-travel",
+      "documentTitle": "差旅管理制度",
+      "filename": "travel.pdf",
+      "format": "pdf",
+      "content": "住宿发票需列出房间单价和入住天数，发票抬头必须与公司名称一致。",
+      "sectionPath": ["差旅管理制度", "发票要求"],
+      "page": 3
+    },
+    {
+      "chunkId": "travel-flight",
+      "documentId": "doc-travel",
+      "documentTitle": "差旅管理制度",
+      "filename": "travel.pdf",
+      "format": "pdf",
+      "content": "单程超过六小时可以申请飞机经济舱，未获批准不得自行升舱。",
+      "sectionPath": ["差旅管理制度", "交通标准"],
+      "page": 4
+    },
+    {
+      "chunkId": "travel-highspeed",
+      "documentId": "doc-travel",
+      "documentTitle": "差旅管理制度",
+      "filename": "travel.pdf",
+      "format": "pdf",
+      "content": "员工出差乘坐高铁时，标准席位为二等座。",
+      "sectionPath": ["差旅管理制度", "交通标准"],
+      "page": 4
+    },
+    {
+      "chunkId": "travel-reimburse",
+      "documentId": "doc-travel",
+      "documentTitle": "差旅管理制度",
+      "filename": "travel.pdf",
+      "format": "pdf",
+      "content": "出差结束后五个工作日内提交报销单，并附上出差申请编号和所有发票原件。",
+      "sectionPath": ["差旅管理制度", "报销流程"],
+      "page": 5
+    },
+    {
+      "chunkId": "hr-leave",
+      "documentId": "doc-hr",
+      "documentTitle": "考勤与休假制度",
+      "filename": "hr.md",
+      "format": "markdown",
+      "content": "入职满一年的员工每年享受五天年假，休假需提前申请。",
+      "sectionPath": ["考勤与休假制度", "年假"]
+    },
+    {
+      "chunkId": "hr-late",
+      "documentId": "doc-hr",
+      "documentTitle": "考勤与休假制度",
+      "filename": "hr.md",
+      "format": "markdown",
+      "content": "每月第一次迟到十分钟以内不扣款，后续迟到按考勤规则处理。",
+      "sectionPath": ["考勤与休假制度", "迟到"]
+    },
+    {
+      "chunkId": "hr-sick",
+      "documentId": "doc-hr",
+      "documentTitle": "考勤与休假制度",
+      "filename": "hr.md",
+      "format": "markdown",
+      "content": "申请病假需提交医院诊断证明和病假条，紧急情况可先报备后补材料。",
+      "sectionPath": ["考勤与休假制度", "病假"]
+    },
+    {
+      "chunkId": "hr-probation",
+      "documentId": "doc-hr",
+      "documentTitle": "考勤与休假制度",
+      "filename": "hr.md",
+      "format": "markdown",
+      "content": "试用期员工通常尚未满足入职满一年的条件，因此暂不享受年假。",
+      "sectionPath": ["考勤与休假制度", "试用期"]
+    },
+    {
+      "chunkId": "hr-overtime",
+      "documentId": "doc-hr",
+      "documentTitle": "考勤与休假制度",
+      "filename": "hr.md",
+      "format": "markdown",
+      "content": "加班需提前由直属主管审批，未审批的延时工作不自动计为加班。",
+      "sectionPath": ["考勤与休假制度", "加班"]
+    },
+    {
+      "chunkId": "procure-approval",
+      "documentId": "doc-procure",
+      "documentTitle": "采购管理制度",
+      "filename": "procure.pdf",
+      "format": "pdf",
+      "content": "超过五万元的采购需提交采购委员会评审，审批完成后方可签订合同。",
+      "sectionPath": ["采购管理制度", "审批权限"],
+      "page": 6
+    },
+    {
+      "chunkId": "procure-quotes",
+      "documentId": "doc-procure",
+      "documentTitle": "采购管理制度",
+      "filename": "procure.pdf",
+      "format": "pdf",
+      "content": "一般采购应邀请至少三家供应商比价，并保留报价单与比价记录。",
+      "sectionPath": ["采购管理制度", "供应商比价"],
+      "page": 7
+    },
+    {
+      "chunkId": "it-vpn",
+      "documentId": "doc-it",
+      "documentTitle": "IT 服务手册",
+      "filename": "it.md",
+      "format": "markdown",
+      "content": "VPN 连接失败时先检查网络和客户端版本，仍无法连接则提交工单。",
+      "sectionPath": ["IT 服务手册", "VPN"]
+    },
+    {
+      "chunkId": "it-password",
+      "documentId": "doc-it",
+      "documentTitle": "IT 服务手册",
+      "filename": "it.md",
+      "format": "markdown",
+      "content": "忘记账号密码时，通过统一身份认证页面完成身份验证后重置密码。",
+      "sectionPath": ["IT 服务手册", "密码重置"]
+    },
+    {
+      "chunkId": "it-email",
+      "documentId": "doc-it",
+      "documentTitle": "IT 服务手册",
+      "filename": "it.md",
+      "format": "markdown",
+      "content": "邮箱容量不足时先归档历史邮件，不要通过私人邮箱转发公司资料。",
+      "sectionPath": ["IT 服务手册", "邮箱"]
+    },
+    {
+      "chunkId": "asset-return",
+      "documentId": "doc-asset",
+      "documentTitle": "资产管理制度",
+      "filename": "asset.txt",
+      "format": "txt",
+      "content": "员工离职时应归还电脑、门禁卡和其他公司资产，完成交接后办理离职手续。",
+      "sectionPath": ["资产管理制度", "离职归还"]
+    },
+    {
+      "chunkId": "security-usb",
+      "documentId": "doc-security",
+      "documentTitle": "信息安全规范",
+      "filename": "security.pdf",
+      "format": "pdf",
+      "content": "未经授权不得使用 U 盘拷贝或外发公司资料，确有需要时应提交数据外发审批。",
+      "sectionPath": ["信息安全规范", "移动存储"],
+      "page": 9
+    }
+  ],
+  "cases": [
+    {
+      "id": "q01",
+      "query": "酒店一晚上能报多少？",
+      "rewrittenQuery": "出差住宿标准 城市 每晚金额",
+      "relevantChunkIds": ["travel-hotel"],
+      "scores": {
+        "baseline": { "travel-hotel": 0.28, "travel-flight": 0.82, "travel-reimburse": 0.77, "travel-invoice": 0.71 },
+        "rewritten": { "travel-hotel": 0.94, "travel-invoice": 0.68, "travel-flight": 0.32 }
+      }
+    },
+    {
+      "id": "q02",
+      "query": "啥时交报销单？",
+      "rewrittenQuery": "出差报销单 提交期限 工作日",
+      "relevantChunkIds": ["travel-reimburse"],
+      "scores": {
+        "baseline": { "travel-reimburse": 0.35, "travel-hotel": 0.8, "travel-invoice": 0.76, "travel-flight": 0.7 },
+        "rewritten": { "travel-reimburse": 0.92, "travel-invoice": 0.7, "travel-hotel": 0.3 }
+      }
+    },
+    {
+      "id": "q03",
+      "query": "飞机能坐吗？",
+      "rewrittenQuery": "出差交通 飞机经济舱 申请条件",
+      "relevantChunkIds": ["travel-flight"],
+      "scores": {
+        "baseline": { "travel-flight": 0.83, "travel-highspeed": 0.62, "travel-hotel": 0.4 },
+        "rewritten": { "travel-flight": 0.94, "travel-highspeed": 0.66, "travel-hotel": 0.3 }
+      }
+    },
+    {
+      "id": "q04",
+      "query": "年假几天？",
+      "rewrittenQuery": "入职满一年 年假 天数",
+      "relevantChunkIds": ["hr-leave"],
+      "scores": {
+        "baseline": { "hr-leave": 0.9, "hr-probation": 0.58, "hr-sick": 0.4 },
+        "rewritten": { "hr-leave": 0.93, "hr-probation": 0.72, "hr-sick": 0.3 }
+      }
+    },
+    {
+      "id": "q05",
+      "query": "迟到怎么算？",
+      "rewrittenQuery": "考勤 迟到 扣款 处理规则",
+      "relevantChunkIds": ["hr-late"],
+      "scores": {
+        "baseline": { "hr-late": 0.32, "hr-leave": 0.81, "hr-sick": 0.76, "hr-overtime": 0.7 },
+        "rewritten": { "hr-late": 0.91, "hr-overtime": 0.61, "hr-leave": 0.3 }
+      }
+    },
+    {
+      "id": "q06",
+      "query": "五万块采购谁批？",
+      "rewrittenQuery": "采购金额 超过五万元 审批 采购委员会",
+      "relevantChunkIds": ["procure-approval"],
+      "scores": {
+        "baseline": { "procure-approval": 0.86, "procure-quotes": 0.63, "travel-reimburse": 0.4 },
+        "rewritten": { "procure-approval": 0.9, "procure-quotes": 0.67, "travel-reimburse": 0.3 }
+      }
+    },
+    {
+      "id": "q07",
+      "query": "比价要几家？",
+      "rewrittenQuery": "采购 供应商 比价 至少三家",
+      "relevantChunkIds": ["procure-quotes"],
+      "scores": {
+        "baseline": { "procure-quotes": 0.3, "procure-approval": 0.8, "travel-invoice": 0.73, "hr-leave": 0.68 },
+        "rewritten": { "procure-quotes": 0.93, "procure-approval": 0.65, "travel-invoice": 0.25 }
+      }
+    },
+    {
+      "id": "q08",
+      "query": "VPN连不上咋整？",
+      "rewrittenQuery": "VPN 连接失败 排查 网络 客户端 工单",
+      "relevantChunkIds": ["it-vpn"],
+      "scores": {
+        "baseline": { "it-vpn": 0.3, "it-password": 0.78, "it-email": 0.75, "security-usb": 0.7 },
+        "rewritten": { "it-vpn": 0.95, "it-email": 0.58, "it-password": 0.3 }
+      }
+    },
+    {
+      "id": "q09",
+      "query": "密码忘了去哪改？",
+      "rewrittenQuery": "账号 密码 忘记 重置 流程",
+      "relevantChunkIds": ["it-password"],
+      "scores": {
+        "baseline": { "it-password": 0.84, "it-vpn": 0.58, "it-email": 0.4 },
+        "rewritten": { "it-password": 0.9, "it-vpn": 0.52, "it-email": 0.3 }
+      }
+    },
+    {
+      "id": "q10",
+      "query": "离职电脑要还吗？",
+      "rewrittenQuery": "离职 流程 手续 交接",
+      "relevantChunkIds": ["asset-return"],
+      "scores": {
+        "baseline": { "asset-return": 0.87, "hr-probation": 0.52, "hr-leave": 0.4 },
+        "rewritten": { "asset-return": 0.35, "hr-leave": 0.9, "hr-probation": 0.86, "it-vpn": 0.8 }
+      }
+    },
+    {
+      "id": "q11",
+      "query": "发票抬头写啥？",
+      "rewrittenQuery": "住宿发票 抬头 公司名称 要求",
+      "relevantChunkIds": ["travel-invoice"],
+      "scores": {
+        "baseline": { "travel-invoice": 0.82, "travel-reimburse": 0.61, "travel-hotel": 0.4 },
+        "rewritten": { "travel-invoice": 0.93, "travel-reimburse": 0.65, "travel-hotel": 0.3 }
+      }
+    },
+    {
+      "id": "q12",
+      "query": "高铁几等座？",
+      "rewrittenQuery": "出差 高铁 二等座 席位标准",
+      "relevantChunkIds": ["travel-highspeed"],
+      "scores": {
+        "baseline": { "travel-highspeed": 0.88, "travel-flight": 0.65, "travel-hotel": 0.4 },
+        "rewritten": { "travel-highspeed": 0.94, "travel-flight": 0.66, "travel-hotel": 0.3 }
+      }
+    },
+    {
+      "id": "q13",
+      "query": "病假要啥材料？",
+      "rewrittenQuery": "病假 请假 材料 医院诊断证明 病假条",
+      "relevantChunkIds": ["hr-sick"],
+      "scores": {
+        "baseline": { "hr-sick": 0.31, "hr-leave": 0.8, "hr-late": 0.77, "hr-overtime": 0.72 },
+        "rewritten": { "hr-sick": 0.92, "hr-leave": 0.55, "hr-late": 0.25 }
+      }
+    },
+    {
+      "id": "q14",
+      "query": "能带U盘拷资料吗？",
+      "rewrittenQuery": "信息安全 U盘 拷贝 外发公司资料 审批",
+      "relevantChunkIds": ["security-usb"],
+      "scores": {
+        "baseline": { "security-usb": 0.29, "it-vpn": 0.79, "it-password": 0.75, "it-email": 0.72 },
+        "rewritten": { "security-usb": 0.94, "it-email": 0.63, "it-vpn": 0.25 }
+      }
+    },
+    {
+      "id": "q15",
+      "query": "试用期有年假吗？",
+      "rewrittenQuery": "试用期 入职满一年 年假 资格 条件",
+      "relevantChunkIds": ["hr-probation", "hr-leave"],
+      "scores": {
+        "baseline": { "hr-probation": 0.34, "hr-leave": 0.82, "hr-sick": 0.76, "hr-late": 0.7 },
+        "rewritten": { "hr-probation": 0.9, "hr-leave": 0.86, "hr-sick": 0.3 }
+      }
+    }
+  ]
+}

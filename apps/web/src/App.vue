@@ -48,6 +48,8 @@
       </RouterLink>
       <nav class="app-nav">
         <RouterLink to="/chat">AI 对话</RouterLink>
+        <RouterLink to="/knowledge/bases">知识库</RouterLink>
+        <RouterLink to="/knowledge">RAG 调试</RouterLink>
         <RouterLink to="/users">用户</RouterLink>
         <a
           :href="swaggerUrl"
