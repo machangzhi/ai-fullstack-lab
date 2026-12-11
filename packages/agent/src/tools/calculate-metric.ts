@@ -1,15 +1,16 @@
 /**
- * 文件作用：calculateMetric —— 只读指标计算（Week 8 Day 2）。
+ * 文件作用：calculateMetric —— 只读指标计算（Week 8 Day 2 / Day 3）。
  *
- * 指标名必须命中白名单，不能把 SQL 或表达式交给模型；
- * 计算只发生在模拟数据上，因此结果是确定性的，方便 Day 6 做离线评测。
+ * 入参由 Zod 校验类型与字段，指标名再命中白名单：
+ * 不能把 SQL 或任意表达式交给模型，计算口径写在代码与描述里。
  */
 
+import { z } from 'zod';
 import { ToolError } from '../errors';
 import type { AgentTool } from '../types';
 import type { OrderRecord } from './data';
 import { mockCustomers, mockOrders } from './data';
-import { assertKnownFields, readObject, readOptionalString, readString } from './input';
+import { parseToolInput } from './input';
 
 /** 视为「已支付」的订单状态：已付、已发货、已完成 */
 const PAID_STATUSES: readonly OrderRecord['status'][] = ['paid', 'shipped', 'completed'];
@@ -40,7 +41,10 @@ const METRICS: Record<string, MetricDefinition> = {
     unit: '元',
     compute: (orders) => {
       const paid = orders.filter((order) => PAID_STATUSES.includes(order.status));
-      return { value: round2(paid.reduce((sum, order) => sum + order.amount, 0)), sampleSize: paid.length };
+      return {
+        value: round2(paid.reduce((sum, order) => sum + order.amount, 0)),
+        sampleSize: paid.length,
+      };
     },
   },
   order_count: {
@@ -64,27 +68,17 @@ const METRICS: Record<string, MetricDefinition> = {
 
 const METRIC_NAMES = Object.keys(METRICS);
 
-const PARAMETERS = [
-  {
-    name: 'metric',
-    type: 'string',
-    required: true,
-    description: `指标名，可选：${METRIC_NAMES.join(' / ')}`,
-  },
-  {
-    name: 'customerId',
-    type: 'string',
-    required: false,
-    description: '按客户编号过滤，例如 C-01；不传则统计全部订单',
-  },
-] as const;
+export const calculateMetricSchema = z.strictObject({
+  metric: z
+    .string()
+    .trim()
+    .min(1, '不能为空')
+    .describe(`指标名，可选：${METRIC_NAMES.join(' / ')}`),
+  customerId: z.string().trim().min(1, '不能为空').optional().describe('按客户编号过滤，例如 C-01'),
+});
 
 export function calculateMetric(input: unknown): MetricResult {
-  const params = readObject(input);
-  assertKnownFields(params, ['metric', 'customerId']);
-
-  const metricName = readString(params, 'metric');
-  const customerId = readOptionalString(params, 'customerId');
+  const { metric: metricName, customerId } = parseToolInput(calculateMetricSchema, input);
 
   const definition = METRICS[metricName];
   if (!definition) {
@@ -124,6 +118,5 @@ export const calculateMetricTool: AgentTool = {
   description:
     '计算业务指标，支持按客户过滤：paid_amount（已支付金额合计）、order_count（订单总数）、average_order_amount（已支付订单平均金额）。只读。',
   permission: 'read',
-  parameters: PARAMETERS,
   run: calculateMetric,
 };

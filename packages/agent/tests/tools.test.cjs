@@ -11,6 +11,7 @@ const {
   ToolError,
   calculateMetric,
   calculateMetricTool,
+  createToolRegistry,
   mockCustomers,
   mockOrders,
   queryCustomer,
@@ -43,19 +44,28 @@ describe('工具元数据', () => {
     for (const tool of readOnlyTools) {
       assert.equal(tool.permission, 'read', `${tool.name} 必须是只读工具`);
       assert.ok(tool.description.length > 10, `${tool.name} 的描述要能让模型判断何时使用`);
-      assert.ok(Array.isArray(tool.parameters) && tool.parameters.length > 0);
       assert.equal(typeof tool.run, 'function');
     }
   });
 
-  test('必填与可选参数与实现一致', () => {
-    const required = (tool) =>
-      tool.parameters.filter((parameter) => parameter.required).map((parameter) => parameter.name);
+  test('Zod Schema 推导出的必填字段与实现一致', () => {
+    const descriptors = createToolRegistry().descriptors();
+    const byName = Object.fromEntries(descriptors.map((descriptor) => [descriptor.name, descriptor]));
 
-    assert.deepEqual(required(queryOrderTool), ['orderId']);
-    assert.deepEqual(required(queryCustomerTool), []);
-    assert.deepEqual(required(calculateMetricTool), ['metric']);
-    assert.equal(calculateMetricTool.parameters[0].description.includes('paid_amount'), true);
+    for (const descriptor of descriptors) {
+      assert.equal(descriptor.permission, 'read');
+      assert.equal(descriptor.inputSchema.type, 'object');
+      assert.equal(descriptor.inputSchema.additionalProperties, false, 'strictObject 应拒绝多余字段');
+    }
+
+    assert.deepEqual(byName.queryOrder.inputSchema.required, ['orderId']);
+    assert.equal(byName.queryOrder.inputSchema.properties.orderId.type, 'string');
+    assert.equal(byName.queryCustomer.inputSchema.required, undefined);
+    assert.deepEqual(
+      Object.keys(byName.queryCustomer.inputSchema.properties).sort(),
+      ['customerId', 'email'],
+    );
+    assert.deepEqual(byName.calculateMetric.inputSchema.required, ['metric']);
   });
 });
 
@@ -136,7 +146,7 @@ describe('queryCustomer', () => {
       'TOOL_INVALID_INPUT',
     );
     const error = expectToolError(() => queryCustomer({}), 'TOOL_INVALID_INPUT');
-    assert.match(error.message, /至少提供一个/);
+    assert.match(error.message, /只能提供一个/);
   });
 
   test('客户不存在时返回 TOOL_NOT_FOUND', () => {

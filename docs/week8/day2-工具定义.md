@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | 名称 | 模型怎么在多个工具中区分它 | `name`，动词 + 名词，如 `queryOrder` |
 | 描述 | 什么时候该用、什么时候不该用 | `description`，写清返回什么、是否只读 |
-| 参数 | 需要哪些输入、类型与是否必填 | `parameters` 声明 + 运行时校验 |
+| 参数 | 需要哪些输入、类型与是否必填 | Zod `inputSchema`（Day 3 起）+ 运行时校验 |
 | 权限 | 有没有副作用、是否要审批 | `permission: 'read' \| 'write'` |
 | 返回值 | 成功时给模型什么结构 | 结构化对象，可直接序列化进上下文 |
 | 错误 | 失败时模型能怎么补救 | `ToolError`，稳定错误码 + 可读 message |
@@ -83,7 +83,7 @@ queryOrder({ orderId: 1001 });
 
 | 文件 | 职责 |
 | --- | --- |
-| [types.ts](file:///d:/StudyAI/ai-fullstack-lab/packages/agent/src/types.ts) | `ToolPermission`、`AgentToolParameter`，工具声明增加权限与参数 |
+| [types.ts](file:///d:/StudyAI/ai-fullstack-lab/packages/agent/src/types.ts) | `ToolPermission`，工具声明带权限与 `inputSchema` |
 | [errors.ts](file:///d:/StudyAI/ai-fullstack-lab/packages/agent/src/errors.ts) | `ToolError` 与 `TOOL_INVALID_INPUT` / `TOOL_NOT_FOUND` |
 | [data.ts](file:///d:/StudyAI/ai-fullstack-lab/packages/agent/src/tools/data.ts) | 5 条订单、3 个客户的模拟数据 |
 | [input.ts](file:///d:/StudyAI/ai-fullstack-lab/packages/agent/src/tools/input.ts) | 对象校验、字段白名单、字符串读取 |

@@ -18,7 +18,10 @@
     "build": "tsc -p tsconfig.json",
     "lint": "eslint \"src/**/*.ts\"",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "pnpm build && node --test tests/agent-loop.test.cjs tests/tools.test.cjs"
+    "test": "pnpm build && node --test tests/agent-loop.test.cjs tests/tools.test.cjs tests/tool-registry.test.cjs"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

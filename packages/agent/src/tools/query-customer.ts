@@ -1,44 +1,34 @@
 /**
- * 文件作用：queryCustomer —— 按客户编号或邮箱查询客户（Week 8 Day 2）。
+ * 文件作用：queryCustomer —— 按客户编号或邮箱查询客户（Week 8 Day 2 / Day 3）。
  *
- * 两个参数二选一：同时传或都不传都视为参数错误，
+ * 两个参数二选一，用 Schema 的 refine 表达跨字段约束，
  * 避免模型给出「看起来查到了，其实查的是另一个维度」的模糊结果。
  */
 
+import { z } from 'zod';
 import { ToolError } from '../errors';
 import type { AgentTool } from '../types';
 import type { CustomerRecord } from './data';
 import { mockCustomers } from './data';
-import { assertKnownFields, readObject, readOptionalString } from './input';
+import { parseToolInput } from './input';
 
-const PARAMETERS = [
-  {
-    name: 'customerId',
-    type: 'string',
-    required: false,
-    description: '客户编号，例如 C-01；与 email 二选一',
-  },
-  {
-    name: 'email',
-    type: 'string',
-    required: false,
-    description: '客户邮箱，例如 zhangwei@example.com；与 customerId 二选一',
-  },
-] as const;
+export const queryCustomerSchema = z
+  .strictObject({
+    customerId: z.string().trim().min(1, '不能为空').optional().describe('客户编号，例如 C-01'),
+    email: z
+      .string()
+      .trim()
+      .min(1, '不能为空')
+      .optional()
+      .describe('客户邮箱，例如 zhangwei@example.com'),
+  })
+  .refine((value) => Boolean(value.customerId) !== Boolean(value.email), {
+    message: '参数 customerId 与 email 必须且只能提供一个',
+    path: [],
+  });
 
 export function queryCustomer(input: unknown): CustomerRecord {
-  const params = readObject(input);
-  assertKnownFields(params, ['customerId', 'email']);
-
-  const customerId = readOptionalString(params, 'customerId');
-  const email = readOptionalString(params, 'email');
-
-  if (!customerId && !email) {
-    throw new ToolError('参数 customerId 与 email 至少提供一个', 'TOOL_INVALID_INPUT');
-  }
-  if (customerId && email) {
-    throw new ToolError('参数 customerId 与 email 只能提供一个', 'TOOL_INVALID_INPUT');
-  }
+  const { customerId, email } = parseToolInput(queryCustomerSchema, input);
 
   let customer: CustomerRecord | undefined;
   if (customerId) {
@@ -63,6 +53,5 @@ export const queryCustomerTool: AgentTool = {
   description:
     '按客户编号或邮箱查询客户档案，返回姓名、等级与所属区域。只读；customerId 与 email 必须且只能提供一个。',
   permission: 'read',
-  parameters: PARAMETERS,
   run: queryCustomer,
 };

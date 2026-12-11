@@ -26,23 +26,16 @@ export type ToolPermission = 'read' | 'write';
 /**
  * 参数声明（Week 8 Day 2）。
  *
- * 先用手写的轻量声明描述「参数叫什么、什么类型、是否必填」，
- * Day 3 换成 Zod Schema 后，这份声明由 Schema 推导，不用两处维护。
+ * Day 3 起参数校验改由 Zod Schema 承担，这里只保留「工具名 / 描述 / 权限」三要素，
+ * Schema 推导出的 JSON Schema（`inputSchema`）交给 Day 4 的模型原生 Tool Calling。
  */
-export interface AgentToolParameter {
-  name: string;
-  type: 'string' | 'number' | 'boolean';
-  required: boolean;
-  description: string;
-}
-
-/** 注册给模型的工具。参数 Schema 校验与超时在 Day 3 的 ToolRegistry 里做。 */
 export interface AgentTool {
   name: string;
   description: string;
   /** 缺省按 read 处理：宁可少给权限，也不要默认给出写权限 */
   permission?: ToolPermission;
-  parameters?: readonly AgentToolParameter[];
+  /** 由 Zod 推导的 JSON Schema；手工构造的工具可以省略 */
+  inputSchema?: Record<string, unknown>;
   run: (input: unknown) => unknown | Promise<unknown>;
 }
 
@@ -51,7 +44,7 @@ export interface AgentToolDescriptor {
   name: string;
   description: string;
   permission?: ToolPermission;
-  parameters?: readonly AgentToolParameter[];
+  inputSchema?: Record<string, unknown>;
 }
 
 export type AgentMessage =

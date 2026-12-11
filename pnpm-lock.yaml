@@ -144,6 +144,10 @@ importers:
         version: 3.3.14(typescript@5.9.3)
 
   packages/agent:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1

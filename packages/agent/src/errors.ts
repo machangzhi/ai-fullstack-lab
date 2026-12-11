@@ -8,7 +8,8 @@
 export type AgentErrorCode =
   | 'AGENT_INVALID_TASK'
   | 'AGENT_INVALID_OPTIONS'
-  | 'AGENT_DUPLICATE_TOOL';
+  | 'AGENT_DUPLICATE_TOOL'
+  | 'AGENT_INVALID_TOOL';
 
 export class AgentError extends Error {
   readonly code: AgentErrorCode;
