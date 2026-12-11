@@ -1,10 +1,11 @@
 /**
- * 文件作用：Agent 包的公共出口（Week 8 Day 1 ~ Day 3）。
+ * 文件作用：Agent 包的公共出口（Week 8 Day 1 ~ Day 4）。
  *
  * Day 1：手写循环与类型契约；
  * Day 2：三个只读模拟工具（订单、客户、指标）；
- * Day 3：ToolRegistry（Zod 校验、超时、调用上限、错误隔离）。
- * 真实模型 Tool Calling（Day 4）、审批与审计（Day 5）会继续在这个包内增量扩展。
+ * Day 3：ToolRegistry（Zod 校验、超时、调用上限、错误隔离）；
+ * Day 4：模型原生 Tool Calling 的决策适配器与 fetch 传输层。
+ * 审批与审计（Day 5）会继续在这个包内增量扩展。
  */
 
 export { AgentError, ToolError } from './errors';
@@ -18,6 +19,21 @@ export type {
   ToolExecutionResult,
   ToolRegistryOptions,
 } from './tool-registry';
+export { createModelDecide, toChatMessages } from './model-decide';
+export type { ModelDecideOptions } from './model-decide';
+export { createFetchTransport } from './model-transport';
+export type {
+  ChatCompletionRequest,
+  ChatCompletionResponse,
+  ChatMessage,
+  ChatRole,
+  ChatToolCall,
+  ChatToolSchema,
+  FetchLike,
+  FetchResponseLike,
+  FetchTransportOptions,
+  ModelTransport,
+} from './model-transport';
 export {
   calculateMetric,
   calculateMetricSchema,
