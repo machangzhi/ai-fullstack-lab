@@ -110,10 +110,14 @@ export async function runAgentLoop(options: AgentRunOptions): Promise<AgentRunRe
     tools.set(tool.name, tool);
   }
 
-  const descriptors: AgentToolDescriptor[] = [...tools.values()].map(({ name, description }) => ({
-    name,
-    description,
-  }));
+  const descriptors: AgentToolDescriptor[] = [...tools.values()].map(
+    ({ name, description, permission = 'read', parameters }) => ({
+      name,
+      description,
+      permission,
+      parameters,
+    }),
+  );
 
   const messages: AgentMessage[] = [];
   if (options.system) {

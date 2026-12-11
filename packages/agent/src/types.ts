@@ -17,11 +17,32 @@ export type AgentDecision =
   | { type: 'tool'; tool: string; input: unknown; reasoning?: string }
   | { type: 'final'; answer: string; reasoning?: string };
 
+/**
+ * 工具的权限等级。
+ * read 只读取数据；write 会产生副作用（下单、退款），Day 5 起默认走人工审批。
+ */
+export type ToolPermission = 'read' | 'write';
+
+/**
+ * 参数声明（Week 8 Day 2）。
+ *
+ * 先用手写的轻量声明描述「参数叫什么、什么类型、是否必填」，
+ * Day 3 换成 Zod Schema 后，这份声明由 Schema 推导，不用两处维护。
+ */
+export interface AgentToolParameter {
+  name: string;
+  type: 'string' | 'number' | 'boolean';
+  required: boolean;
+  description: string;
+}
+
 /** 注册给模型的工具。参数 Schema 校验与超时在 Day 3 的 ToolRegistry 里做。 */
 export interface AgentTool {
   name: string;
   description: string;
-  /** 只读 / 危险等级留到 Day 5，这里先只要求能执行。 */
+  /** 缺省按 read 处理：宁可少给权限，也不要默认给出写权限 */
+  permission?: ToolPermission;
+  parameters?: readonly AgentToolParameter[];
   run: (input: unknown) => unknown | Promise<unknown>;
 }
 
@@ -29,6 +50,8 @@ export interface AgentTool {
 export interface AgentToolDescriptor {
   name: string;
   description: string;
+  permission?: ToolPermission;
+  parameters?: readonly AgentToolParameter[];
 }
 
 export type AgentMessage =

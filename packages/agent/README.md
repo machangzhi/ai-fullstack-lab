@@ -29,7 +29,7 @@
 
 - [x] 手写简化 Agent Loop（记录每轮决策、工具入参与结果），作为对照实现
 - [ ] ToolRegistry：注册、Zod 参数校验、执行超时、最大调用次数、错误隔离
-- [ ] 只读业务工具：queryOrder、queryCustomer、calculateMetric（模拟数据）
+- [x] 只读业务工具：queryOrder、queryCustomer、calculateMetric（模拟数据）
 - [ ] LangGraph 工作流：意图识别 → 工具执行 → 结果总结，含条件路由与循环终止
 - [ ] Checkpoint：按 `thread_id` 持久化，支持中断后恢复
 - [ ] HITL：高风险工具 `interrupt` 审批，未批准不执行并记录审计

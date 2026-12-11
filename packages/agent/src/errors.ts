@@ -19,3 +19,22 @@ export class AgentError extends Error {
     this.code = code;
   }
 }
+
+/**
+ * 工具错误（Week 8 Day 2）。
+ *
+ * 工具内部只抛这两类错误，循环会把 message 回填给模型：
+ * - TOOL_INVALID_INPUT：参数不合法，业务逻辑完全不执行；
+ * - TOOL_NOT_FOUND：参数合法但查无记录，属于可解释的空结果。
+ */
+export type ToolErrorCode = 'TOOL_INVALID_INPUT' | 'TOOL_NOT_FOUND';
+
+export class ToolError extends Error {
+  readonly code: ToolErrorCode;
+
+  constructor(message: string, code: ToolErrorCode) {
+    super(message);
+    this.name = 'ToolError';
+    this.code = code;
+  }
+}
