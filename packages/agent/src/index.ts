@@ -6,7 +6,8 @@
  * Day 3：ToolRegistry（Zod 校验、超时、调用上限、错误隔离）；
  * Day 4：模型原生 Tool Calling 的决策适配器与 fetch 传输层；
  * Day 5：写工具人工确认与执行审计；
- * Day 6：createToolAgent 统一入口与离线验收。
+ * Day 6：createToolAgent 统一入口与离线验收；
+ * Week 9 Day 1：LangChain ChatModel / Tool / Runnable 对照实现。
  */
 
 export { AgentError, ToolError } from './errors';
@@ -19,6 +20,16 @@ export type {
   ToolAgentResult,
   ToolAgentRunOptions,
 } from './tool-agent';
+export { createLangChainToolAgent } from './langchain/agent';
+export type { LangChainToolAgentOptions } from './langchain/agent';
+export { createLangChainDecide, toLangChainMessages } from './langchain/decide';
+export { createLangChainToolSet } from './langchain/tools';
+export type { LangChainToolSet } from './langchain/tools';
+export { fromLangChainMessages, TransportChatModel } from './langchain/model';
+export type {
+  TransportChatModelCallOptions,
+  TransportChatModelOptions,
+} from './langchain/model';
 export { AuditLog } from './audit';
 export type { AuditApproval, AuditEntry, AuditStatus } from './audit';
 export type { ApprovalHandler, ApprovalOutcome, ApprovalRequest } from './approval';

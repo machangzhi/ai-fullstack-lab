@@ -1,6 +1,6 @@
 # packages/agent
 
-手写 Tool Agent v1：模型 Tool Calling、工具注册与校验、多步循环、人工确认和执行审计。LangGraph 编排将在 Week 9 引入。
+Tool Agent v1 同时提供手写与 LangChain.js 两种实现：模型 Tool Calling、工具注册与校验、多步循环、人工确认和执行审计。LangGraph 状态图将在 Week 9 Day 2 引入。
 
 ## 运行验收演示
 
@@ -15,6 +15,16 @@ const agent = createToolAgent({ model, transport, includeWriteTools: true, appro
 const result = await agent.run({ task: '查询订单 A-1001', actor: currentUser.id });
 // result.answer / result.steps / result.audit / result.stopReason
 ```
+
+### LangChain.js 对照实现
+
+```ts
+const model = new TransportChatModel({ model: modelName, transport });
+const agent = createLangChainToolAgent({ model, includeWriteTools: true, approvalHandler });
+const result = await agent.run({ task: '查询订单 A-1001', actor: currentUser.id });
+```
+
+LangChain 版使用 `BaseChatModel`、`StructuredTool`、`ChatPromptTemplate`、`Runnable` 和 `JsonOutputParser`；返回值与手写版一致。安全边界仍由同一个 ToolRegistry 提供，不会因更换框架而绕过审批。
 
 ## 职责
 
@@ -46,6 +56,7 @@ const result = await agent.run({ task: '查询订单 A-1001', actor: currentUser
 - [x] 只读业务工具：queryOrder、queryCustomer、calculateMetric（模拟数据）
 - [x] 模型原生 Tool Calling：决策适配器 + fetch 传输层，完成「查订单再统计金额」多步任务
 - [x] Tool Agent v1：统一入口、离线演示与 12 项端到端验收场景
+- [x] LangChain.js 对照实现：ChatModel、Tool、Prompt、Runnable、输出解析，与手写版轨迹一致
 - [ ] LangGraph 工作流：意图识别 → 工具执行 → 结果总结，含条件路由与循环终止
 - [ ] Checkpoint：按 `thread_id` 持久化，支持中断后恢复
 - [x] HITL：高风险工具 `interrupt` 审批，未批准不执行并记录审计
