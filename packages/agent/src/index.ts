@@ -4,13 +4,21 @@
  * Day 1：手写循环与类型契约；
  * Day 2：三个只读模拟工具（订单、客户、指标）；
  * Day 3：ToolRegistry（Zod 校验、超时、调用上限、错误隔离）；
- * Day 4：模型原生 Tool Calling 的决策适配器与 fetch 传输层。
- * 审批与审计（Day 5）会继续在这个包内增量扩展。
+ * Day 4：模型原生 Tool Calling 的决策适配器与 fetch 传输层；
+ * Day 5：写工具人工确认与执行审计；
+ * Day 6：createToolAgent 统一入口与离线验收。
  */
 
 export { AgentError, ToolError } from './errors';
 export type { AgentErrorCode, ToolErrorCode } from './errors';
 export { isAgentFailure, runAgentLoop } from './agent-loop';
+export { createToolAgent } from './tool-agent';
+export type {
+  ToolAgent,
+  ToolAgentOptions,
+  ToolAgentResult,
+  ToolAgentRunOptions,
+} from './tool-agent';
 export { AuditLog } from './audit';
 export type { AuditApproval, AuditEntry, AuditStatus } from './audit';
 export type { ApprovalHandler, ApprovalOutcome, ApprovalRequest } from './approval';

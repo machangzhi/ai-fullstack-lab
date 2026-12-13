@@ -1,6 +1,20 @@
 # packages/agent
 
-基于 LangGraph.js 的 Agent 编排层，用图结构管理多步推理与工具调用。
+手写 Tool Agent v1：模型 Tool Calling、工具注册与校验、多步循环、人工确认和执行审计。LangGraph 编排将在 Week 9 引入。
+
+## 运行验收演示
+
+```bash
+pnpm --filter @ai-lab/agent demo
+```
+
+演示全程离线，依次执行「查订单再统计金额」「退款被拒绝」「退款获批」三个场景，并打印每步轨迹与审计。接入真实模型时，将 `transport` 替换为 `createFetchTransport()` 即可。
+
+```ts
+const agent = createToolAgent({ model, transport, includeWriteTools: true, approvalHandler });
+const result = await agent.run({ task: '查询订单 A-1001', actor: currentUser.id });
+// result.answer / result.steps / result.audit / result.stopReason
+```
 
 ## 职责
 
@@ -31,6 +45,7 @@
 - [x] ToolRegistry：注册、Zod 参数校验、执行超时、最大调用次数、错误隔离
 - [x] 只读业务工具：queryOrder、queryCustomer、calculateMetric（模拟数据）
 - [x] 模型原生 Tool Calling：决策适配器 + fetch 传输层，完成「查订单再统计金额」多步任务
+- [x] Tool Agent v1：统一入口、离线演示与 12 项端到端验收场景
 - [ ] LangGraph 工作流：意图识别 → 工具执行 → 结果总结，含条件路由与循环终止
 - [ ] Checkpoint：按 `thread_id` 持久化，支持中断后恢复
 - [x] HITL：高风险工具 `interrupt` 审批，未批准不执行并记录审计
@@ -41,10 +56,10 @@
 
 ## 验收标准
 
-- [ ] 所有循环有最大迭代次数与超时，超限可安全结束并返回原因
-- [ ] 工具参数校验失败时不执行工具，返回结构化错误
-- [ ] 高风险工具未审批绝不执行，审计中包含操作者与参数
+- [x] 所有循环有最大迭代次数与超时，超限可安全结束并返回原因
+- [x] 工具参数校验失败时不执行工具，返回结构化错误
+- [x] 高风险工具未审批绝不执行，审计中包含操作者与参数
 - [ ] 中断后可恢复执行，状态正确且会话相互隔离
-- [ ] 执行轨迹可查：节点、输入、输出、耗时、错误
+- [x] 执行轨迹可查：节点、输入、输出、耗时、错误
 - [ ] 30 条任务评测有指标记录，并能定位失败类型
-- [ ] 计划步骤经 Schema 与工具白名单校验后才执行
+- [x] 计划步骤经 Schema 与工具白名单校验后才执行
