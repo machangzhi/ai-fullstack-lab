@@ -7,7 +7,8 @@
  * Day 4：模型原生 Tool Calling 的决策适配器与 fetch 传输层；
  * Day 5：写工具人工确认与执行审计；
  * Day 6：createToolAgent 统一入口与离线验收；
- * Week 9 Day 1：LangChain ChatModel / Tool / Runnable 对照实现。
+ * Week 9 Day 1：LangChain ChatModel / Tool / Runnable 对照实现；
+ * Week 9 Day 2：LangGraph StateGraph 三节点工作流与条件路由。
  */
 
 export { AgentError, ToolError } from './errors';
@@ -30,6 +31,21 @@ export type {
   TransportChatModelCallOptions,
   TransportChatModelOptions,
 } from './langchain/model';
+export { createLangGraphWorkflow } from './langgraph/workflow';
+export type {
+  LangGraphWorkflow,
+  LangGraphWorkflowOptions,
+  LangGraphWorkflowResult,
+  LangGraphWorkflowRunOptions,
+} from './langgraph/workflow';
+export { WorkflowState } from './langgraph/state';
+export type {
+  WorkflowNodeName,
+  WorkflowStep,
+  WorkflowStepStatus,
+  WorkflowStopReason,
+  WorkflowToolResult,
+} from './langgraph/state';
 export { AuditLog } from './audit';
 export type { AuditApproval, AuditEntry, AuditStatus } from './audit';
 export type { ApprovalHandler, ApprovalOutcome, ApprovalRequest } from './approval';
