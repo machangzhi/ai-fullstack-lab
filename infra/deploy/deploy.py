@@ -29,8 +29,10 @@ API_DIR = os.path.join(PROJECT_ROOT, "apps", "api")
 API_DIST = os.path.join(API_DIR, "dist")
 
 REMOTE_WEB = "/var/www/lab"
+REMOTE_DOCS = "/var/www/lab-docs"
 REMOTE_API = "/var/www/lab-api"
 SUBPATH = "lab"
+DOCS_SUBPATH = "lab-docs"
 API_PORT = 9527
 SERVICE = "lab-api"
 NGINX_SITE = "/etc/nginx/sites-available/home"
@@ -92,11 +94,24 @@ NGINX_BLOCK = """    # ===== ai-fullstack-lab 开始 =====
         return 301 /%(p)s/;
     }
 
+    # 页面入口必须每次向服务器确认，否则发布后浏览器会继续用旧 HTML
+    location = /%(p)s/index.html {
+        alias %(web)s/index.html;
+        add_header Cache-Control "no-store, must-revalidate";
+        add_header Pragma "no-cache";
+    }
+
     # 前端静态资源（Vite base = /%(p)s/）
     # 必须用 ^~，否则会被下面的正则 location ~* \.(js|css)$ 抢先匹配，导致资源 404
     location ^~ /%(p)s/ {
         alias %(web)s/;
         try_files $uri $uri/ /%(p)s/index.html;
+    }
+
+    # 文件名带内容哈希，内容变化必然换名，可以放心长期缓存
+    location ^~ /%(p)s/assets/ {
+        alias %(web)s/assets/;
+        add_header Cache-Control "public, max-age=31536000, immutable";
     }
 
     # 后端接口：去掉 /%(p)s 前缀后转发给 NestJS
@@ -108,6 +123,7 @@ NGINX_BLOCK = """    # ===== ai-fullstack-lab 开始 =====
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 120s;
+        proxy_buffering off;
     }
 
     # Swagger 文档；同样要 ^~，否则 swagger-ui 的 js/css 会被正则块抢走
@@ -117,9 +133,22 @@ NGINX_BLOCK = """    # ===== ai-fullstack-lab 开始 =====
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
+
+    # ===== 学习文档静态站（/%(dp)s/） =====
+    location = /%(dp)s {
+        return 301 /%(dp)s/;
+    }
+
+    location ^~ /%(dp)s/ {
+        alias %(docs)s/;
+        index index.html;
+        try_files $uri $uri/ =404;
+    }
+
     # ===== ai-fullstack-lab 结束 =====
 
-""" % {"p": SUBPATH, "web": REMOTE_WEB, "port": API_PORT}
+""" % {"p": SUBPATH, "web": REMOTE_WEB, "port": API_PORT,
+       "dp": DOCS_SUBPATH, "docs": REMOTE_DOCS}
 
 
 def connect():
